@@ -9,7 +9,9 @@
 | Точка Банк — `tochka.com`, `i.tochka.com` | **Google Chrome** | **Корень Минцифры** в доверенных; для подписи — расширение CAdES | Сертификат сайта выпущен `Russian Trusted Sub CA`. Без корня: `ERR_CERT_AUTHORITY_INVALID`, «https зачёркнут» |
 | Контур (Экстерн, Диадок и др.) | Google Chrome | Контур.Плагин + его native host, CSP | Работают через свой плагин `kontur.plugin` |
 | Госуслуги (вход по ЭП) | Google Chrome | Расширение и плагин Госуслуг (IFCPlugin) | В этом наборе не проверялось — см. официальную инструкцию Госуслуг |
-| Сайты с сертификатами Минцифры (часть банков, госсайты) | Chrome / Chromium-Gost | Корень Минцифры | Обычные браузеры ему не доверяют |
+| Госуслуги — просмотр `www.gosuslugi.ru` | Chrome **или** Chromium-Gost | Для Chromium-Gost — **ГОСТ-корень Минцифры в КриптоПро** (`scripts/add-mincifry-cryptopro.sh`) | Chromium-Gost получает ГОСТ-сертификат Минцифры по ГОСТ-TLS; Chrome — обычный RSA (GlobalSign). Проверено 29.11.2026 |
+| СберБанк Онлайн — `online.sberbank.ru` | Chrome / Chromium-Gost | RSA-корень Минцифры в NSS | Сертификат от `Russian Trusted Sub CA` |
+| Сайты с сертификатами Минцифры (часть банков, госсайты) | Chrome / Chromium-Gost | RSA-корень — в NSS; для ГОСТ-TLS в Chromium-Gost — ГОСТ-корень в КриптоПро | Обычные браузеры им не доверяют |
 
 ## Что не работает и не надо пытаться
 
