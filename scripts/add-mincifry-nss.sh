@@ -2,9 +2,18 @@
 # Добавляет корень Минцифры в NSS пользователя (Chrome, Chromium, Chromium-Gost)
 # и во все профили Firefox. Запускать от обычного пользователя, без sudo.
 #   bash scripts/add-mincifry-nss.sh [путь-к-сертификату]
+#   bash scripts/add-mincifry-nss.sh --nssdb DIR [путь-к-сертификату]
+#     — только в отдельную базу NSS DIR (создаётся при необходимости); Firefox и
+#       ~/.pki/nssdb не трогаются. Для отдельного профиля браузера, которому одному
+#       нужно доверять УЦ Минцифры (браузер запускают с HOME, где DIR = $HOME/.pki/nssdb).
 set -Eeuo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
+only_db=""
+if [[ ${1:-} == --nssdb ]]; then
+  [[ -n ${2:-} ]] || { echo "--nssdb: укажи каталог базы NSS" >&2; exit 1; }
+  only_db="$2"; shift 2
+fi
 cert="${1:-$here/certs/russian_trusted_root_ca.pem}"
 name="Russian Trusted Root CA (Минцифры)"
 expected="D2:6D:2D:02:31:B7:C3:9F:92:CC:73:85:12:BA:54:10:35:19:E4:40:5D:68:B5:BD:70:3E:97:88:CA:8E:CF:31"
@@ -34,13 +43,23 @@ fi
 
 add_to() {
   local db="$1"
-  if run certutil -L -d "sql:$db" 2>/dev/null | grep -q "Russian Trusted Root CA"; then
+  # Вывод сначала в переменную: `certutil | grep -q` под pipefail даёт ложное «нет».
+  local list; list="$(run certutil -L -d "sql:$db" 2>/dev/null || true)"
+  if [[ $list == *"Russian Trusted Root CA"* ]]; then
     echo "уже есть: $db"
   else
     run certutil -A -n "$name" -t "C,," -d "sql:$db" -i "$cert"
     echo "добавлено: $db"
   fi
 }
+
+if [[ -n $only_db ]]; then
+  mkdir -p "$only_db"; chmod 700 "$only_db"
+  [[ -f "$only_db/cert9.db" ]] || run certutil -N -d "sql:$only_db" --empty-password
+  add_to "$only_db"
+  echo "Готово. Перезапусти браузер, который использует $only_db."
+  exit 0
+fi
 
 mkdir -p "$HOME/.pki/nssdb"
 [[ -f "$HOME/.pki/nssdb/cert9.db" ]] || run certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password

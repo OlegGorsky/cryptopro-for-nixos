@@ -163,13 +163,24 @@ else
   warn "нет в системном хранилище (nixos/mincifry.nix)"
 fi
 if have certutil && [[ -d $HOME/.pki/nssdb ]]; then
-  if certutil -L -d "sql:$HOME/.pki/nssdb" 2>/dev/null | grep -qi 'russian trusted'; then
+  # Вывод в переменную: `certutil | grep -q` под pipefail даёт ложное «нет».
+  nss="$(certutil -L -d "sql:$HOME/.pki/nssdb" 2>/dev/null || true)"
+  if [[ ${nss,,} == *"russian trusted"* ]]; then
     ok "в NSS (~/.pki/nssdb) для Chrome"
   else
     warn "нет в ~/.pki/nssdb (scripts/add-mincifry-nss.sh)"
   fi
 else
   warn "NSS не проверен: нет certutil (pkgs.nssTools, ставится nixos/cryptopro.nix) или ~/.pki/nssdb"
+fi
+# ГОСТ-корень для ГОСТ-TLS в Chromium-Gost (www.gosuslugi.ru и др.) проверяет КриптоПро.
+if have certmgr; then
+  uroot="$(certmgr -list -store uRoot 2>/dev/null || true)"
+  if [[ ${uroot,,} == *656f78a4649a650e54043043b1c5eeec128704a9* ]]; then
+    ok "ГОСТ-корень «Минцифры России НУЦ корневой» (2025) в КриптоПро uRoot"
+  else
+    warn "нет ГОСТ-корня Минцифры в КриптоПро uRoot: Госуслуги в Chromium-Gost дадут ERR_CERT_AUTHORITY_INVALID (scripts/add-mincifry-cryptopro.sh)"
+  fi
 fi
 
 if [[ -n "$SITE" ]]; then

@@ -22,7 +22,9 @@ Google Chrome и Chromium-Gost. Здесь собран опыт реально�
 (Точка, Контур, Госуслуги), но **не умеет ГОСТ-TLS**. Для сайтов с ГОСТ-TLS
 (**ЛК ИП ФНС** — `lkip2.nalog.ru`, `lkipgost2.nalog.ru`) нужен **Chromium-Gost**.
 Многие российские сайты (например, **tochka.com**) подписаны **УЦ Минцифры** —
-корневой сертификат нужно добавить в доверенные системы и браузеров.
+корневой сертификат нужно добавить в доверенные системы и браузеров. Для ГОСТ-TLS
+в Chromium-Gost (например, **Госуслуги**) нужен ещё **ГОСТ-корень Минцифры в
+хранилище КриптоПро** — его RSA-корень не заменяет.
 
 ## Скиллы
 
@@ -34,7 +36,7 @@ Google Chrome и Chromium-Gost. Здесь собран опыт реально�
 | `skills/rutoken-certificates/SKILL.md` | Где лежит ЭЦП, контейнеры, `PrivateKey Link: No`, certprop |
 | `skills/chrome-cades/SKILL.md` | Chrome: расширение CAdES, native host, Точка, Контур, Госуслуги |
 | `skills/chromium-gost/SKILL.md` | ЛК ИП ФНС и другие ГОСТ-TLS сайты |
-| `skills/mincifry-certs/SKILL.md` | `ERR_CERT_AUTHORITY_INVALID`, «https зачёркнут», Точка |
+| `skills/mincifry-certs/SKILL.md` | `ERR_CERT_AUTHORITY_INVALID`, «https зачёркнут», Точка, Сбер; Госуслуги в Chromium-Gost (ГОСТ-корень в КриптоПро) |
 
 ## Остальные файлы
 
@@ -43,8 +45,9 @@ Google Chrome и Chromium-Gost. Здесь собран опыт реально�
   `chromium-gost-fhs.nix` (запасной вариант запуска через FHS),
   `example-configuration.nix`.
 - `scripts/` — `doctor.sh` (только чтение, отчёт по всем слоям),
-  `unpack-cryptopro.sh`, `install-chromium-gost.sh`, `add-mincifry-nss.sh`.
-- `certs/` — корневой сертификат Минцифры с отпечатком для сверки.
+  `unpack-cryptopro.sh`, `install-chromium-gost.sh`, `add-mincifry-nss.sh`,
+  `add-mincifry-cryptopro.sh` (ГОСТ-корень Минцифры в КриптоПро).
+- `certs/` — корни Минцифры: RSA и ГОСТ 2025; отпечатки и источники в `certs/README.md`.
 - `docs/versions.md` — проверенные версии, `docs/architecture.md` — как всё связано,
   `docs/sources.md` — официальные источники.
 - `install.sh` — старый установщик «всё сразу». Работает, но предпочтительнее
